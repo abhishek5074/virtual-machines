@@ -37,8 +37,7 @@ echo "Copying Kali VM"
 mkdir -p $KALI_DIR
 cp build-kali/* $KALI_DIR -r
 
-# Build ospos
-packer build suasploitable-ospos.pkr.hcl
+
 
 echo "Built machines"
 
@@ -66,11 +65,131 @@ CUR_DIR=$(pwd)
 
 cd $OSPOS_DIR
 qemu-img create -f qcow2 -F qcow2 -b suasploitable_ospos.qcow2 suasploitable_ospos.disk.qcow2
-cd $OSPOS_DIR
+cd $CUR_DIR
 
 cd $KALI_DIR
 qemu-img create -f qcow2 -F qcow2 -b kali_base.qcow2 kali_base.disk.qcow2
 cd $CUR_DIR
+
+# Create ospos machine
+cat > $OSPOS_DIR/vm.xml << EOF
+<domain type="kvm">
+  <name>suasploitable${2}-ospos</name>
+  <uuid>d59e6e2b-86ed-42b5-9556-761a281270${2}</uuid>
+  <memory unit="KiB">2097152</memory>
+  <currentMemory unit="KiB">2097152</currentMemory>
+  <vcpu placement="static">1</vcpu>
+  <os>
+    <type arch="x86_64" machine="pc-q35-9.1">hvm</type>
+    <boot dev="hd"/>
+    <bootmenu enable="no"/>
+  </os>
+  <features>
+    <acpi/>
+    <apic/>
+    <pae/>
+  </features>
+  <cpu mode="host-passthrough" check="none" migratable="on"/>
+  <clock offset="utc"/>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>restart</on_reboot>
+  <on_crash>destroy</on_crash>
+  <devices>
+    <emulator>/usr/bin/qemu-system-x86_64</emulator>
+    <disk type="file" device="disk">
+      <driver name="qemu" type="qcow2"/>
+      <source file="$OSPOS_DIR/suasploitable_ospos.disk.qcow2"/>
+      <target dev="vda" bus="virtio"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x05" function="0x0"/>
+    </disk>
+    <controller type="pci" index="0" model="pcie-root"/>
+    <controller type="pci" index="1" model="pcie-root-port">
+      <model name="pcie-root-port"/>
+      <target chassis="1" port="0x10"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x02" function="0x0" multifunction="on"/>
+    </controller>
+    <controller type="pci" index="2" model="pcie-to-pci-bridge">
+      <model name="pcie-pci-bridge"/>
+      <address type="pci" domain="0x0000" bus="0x01" slot="0x00" function="0x0"/>
+    </controller>
+    <controller type="pci" index="3" model="pci-bridge">
+      <model name="pci-bridge"/>
+      <target chassisNr="3"/>
+      <address type="pci" domain="0x0000" bus="0x02" slot="0x01" function="0x0"/>
+    </controller>
+    <controller type="pci" index="4" model="pci-bridge">
+      <model name="pci-bridge"/>
+      <target chassisNr="4"/>
+      <address type="pci" domain="0x0000" bus="0x02" slot="0x02" function="0x0"/>
+    </controller>
+    <controller type="pci" index="5" model="pci-bridge">
+      <model name="pci-bridge"/>
+      <target chassisNr="5"/>
+      <address type="pci" domain="0x0000" bus="0x02" slot="0x03" function="0x0"/>
+    </controller>
+    <controller type="pci" index="6" model="pci-bridge">
+      <model name="pci-bridge"/>
+      <target chassisNr="6"/>
+      <address type="pci" domain="0x0000" bus="0x02" slot="0x04" function="0x0"/>
+    </controller>
+    <controller type="pci" index="7" model="pci-bridge">
+      <model name="pci-bridge"/>
+      <target chassisNr="7"/>
+      <address type="pci" domain="0x0000" bus="0x02" slot="0x05" function="0x0"/>
+    </controller>
+    <controller type="pci" index="8" model="pci-bridge">
+      <model name="pci-bridge"/>
+      <target chassisNr="8"/>
+      <address type="pci" domain="0x0000" bus="0x02" slot="0x06" function="0x0"/>
+    </controller>
+    <controller type="pci" index="9" model="pcie-root-port">
+      <model name="pcie-root-port"/>
+      <target chassis="9" port="0x11"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x02" function="0x1"/>
+    </controller>
+    <controller type="pci" index="10" model="pcie-root-port">
+      <model name="pcie-root-port"/>
+      <target chassis="10" port="0x12"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x02" function="0x2"/>
+    </controller>
+    <controller type="usb" index="0" model="qemu-xhci" ports="15">
+      <address type="pci" domain="0x0000" bus="0x09" slot="0x00" function="0x0"/>
+    </controller>
+    <controller type="sata" index="0">
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x1f" function="0x2"/>
+    </controller>
+    <interface type="network">
+      <mac address="52:54:00:37:10:${2}"/>
+      <source network="hacking${2}"/>
+      <model type="virtio"/>
+      <driver iommu="off"/>
+      <link state="up"/>
+      <alias name="ua-net-0"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x04" function="0x0"/>
+    </interface>
+    <serial type="pty">
+      <target type="isa-serial" port="0">
+        <model name="isa-serial"/>
+      </target>
+    </serial>
+    <console type="pty">
+      <target type="serial" port="0"/>
+    </console>
+    <input type="mouse" bus="ps2"/>
+    <input type="keyboard" bus="ps2"/>
+     <graphics type="vnc" port="${4}" autoport="no" listen="0.0.0.0" passwd="${5}">
+      <listen type="address" address="0.0.0.0"/>
+    </graphics>
+    <video>
+      <model type="cirrus" vram="16384" heads="1" primary="yes"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x01" function="0x0"/>
+    </video>
+    <memballoon model="virtio">
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x03" function="0x0"/>
+    </memballoon>
+  </devices>
+</domain>
+EOF
 
 # Create Kali machine
 cat > $KALI_DIR/vm.xml << EOF
@@ -250,6 +369,11 @@ cat > $KALI_DIR/vm.xml << EOF
 EOF
 
 # Start vms
+cd $OSPOS_DIR
+sudo virsh define vm.xml
+sudo virsh start suasploitable${2}-ospos
+cd $OSPOS_DIR
+
 cd $KALI_DIR
 sudo virsh define vm.xml
 sudo virsh start kali${2}
