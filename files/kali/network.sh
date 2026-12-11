@@ -17,15 +17,9 @@ convert_line() {
 # Create IP <-> URL pairs: look for hostnames in nmap scan result
 IP_URL_PAIRS=$(while IFS= read -r line
 do
-    if [[ $line == *"cloud."* ]]
+    if [[ $line == *"ospos."* ]]
     then
-        convert_line "$line" "cloud.suaseclab.de"
-    elif [[ $line == *"basic."* ]]
-    then
-    	convert_line "$line" "basic.suaseclab.de"
-    elif [[ $line == *"dev."* ]]
-    then
-    	convert_line "$line" "dev.suaseclab.de"
+        convert_line "$line" "ospos.suaseclab.de"
     elif [[ $line == *"suaseclab."* ]]
     then
         convert_line "$line" "suaseclab.de"

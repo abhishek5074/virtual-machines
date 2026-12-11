@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Set hostname
+echo "127.0.0.1       ospos.suaseclab.de" >> /etc/hosts
+
 # Install Apache
 apt-get install -y apache2
 
