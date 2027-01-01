@@ -59,3 +59,17 @@ curl -s -b /tmp/jar -c /tmp/jar -d "username=admin" -d "password=pointofsale" -d
 rm -f /tmp/jar
 
 mysql -u root -e "USE ospos; sorce /tep/ospos_data.sql;"
+
+mysql ospos < /tmp/ospos_triggers.sql || exit 1
+
+EMPLOYEE_HASH=$(mysql -u root -N -s -e "USE ospos; SELECT password FROM ospos_employees WHERE person_id = 125;")
+
+#add falgs
+echo "AkshitSingh" >> /tmp/flags.txt
+echo "26ShreshthSharma" >> /tmp/flags.txt
+echo "1112AbhishekPal" >> /tmp/flags.txt
+echo "SamarthPrasad" >> /tmp/flags.txt
+echo "23SahilRaj" >> /tmp/flags.txt
+echo "Porsche" >> /tmp/flags.txt
+echo ${EMPLOYEE_HASH} >> /tmp/flags.txt
+echo "Bonus19pointofsalejansenxEKJho.XvncmnxkBtyAgA." >> /tmp/flags.txt

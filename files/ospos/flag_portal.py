@@ -16,14 +16,14 @@ PORTAL_HOST = "0.0.0.0"
 PORTAL_PORT = 8083
 
 FLAGS = [
-    ("Empty Password", "FLAG{AkshitSingh}"),
-    ("Bulk Edit: unauthorized mass price change", "FLAG{SamarthPrasad}"),
-    ("Gift Card", "FLAG{23SahilRaj}"),
-    ("Admin CSRF", "FLAG{1112AbhishekPal}"),
-    ("SQL Injection in OSPOS", "FLAG{$2y$10$8bxItY2mu2Ydyv./eT2MXuW3bIV4MIe8LQw5Jg7o2Q8jaVSV.1VLq}"),
-    ("Stored XSS leaks employee data", "FLAG{26ShreshthSharma}"),
-    ("IDOR", "FLAG{Porsche}"),
-    ("IDOR Bonus Flag", "FLAG{Bonus19pointofsalejansenxEKJho.XvncmnxkBtyAgA.}"),
+    ("Empty Password", "AkshitSingh"),
+    ("Bulk Edit: unauthorized mass price change", "SamarthPrasad"),
+    ("Gift Card", "23SahilRaj"),
+    ("Admin CSRF", "1112AbhishekPal"),
+    ("SQL Injection in OSPOS", "$2y$10$8bxItY2mu2Ydyv./eT2MXuW3bIV4MIe8LQw5Jg7o2Q8jaVSV.1VLq"),
+    ("Stored XSS leaks employee data", "26ShreshthSharma"),
+    ("IDOR", "Porsche"),
+    ("IDOR Bonus Flag", "Bonus19pointofsalejansenxEKJho.XvncmnxkBtyAgA."),
 ]
 
 #Connect to the database
